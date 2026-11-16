@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-DECODER_VERSION = "0.8.0"
+DECODER_VERSION = "0.8.1"
 
 import re, csv, itertools
 from datetime import datetime, timezone, UTC

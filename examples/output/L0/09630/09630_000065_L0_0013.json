@@ -1,7 +1,7 @@
 {
-  "FILE_CREATION_DATE": "2026-11-09T21:53:38Z",
-  "FILE_UPDATE_DATE": "2026-11-09T21:53:38Z",
-  "DECODER_VERSION": "0.7.1",
+  "FILE_CREATION_DATE": "2026-11-16T01:43:07Z",
+  "FILE_UPDATE_DATE": "2026-11-16T01:43:07Z",
+  "DECODER_VERSION": "0.8.0",
   "SCHEMA_VERSION": "0.4.0",
   "JSON_PROCESSING_LEVEL": 0,
   "INTERNAL_ID_NUMBER": 65,
@@ -649,7 +649,464 @@
       "description": "Profile"
     }
   ],
-  "Piston": [],
+  "Piston": [
+    {
+      "TIME": "2024-08-16T11:01:43Z",
+      "piston_start": 710,
+      "piston_target": 392,
+      "piston_end": 392,
+      "current": 0.011,
+      "voltage": 11.6,
+      "duration": 462
+    },
+    {
+      "TIME": "2024-08-16T17:01:27Z",
+      "piston_start": 394,
+      "piston_adjust": {
+        "value": -0.75,
+        "unit": "ml"
+      },
+      "current": 0.011,
+      "voltage": 11.6,
+      "duration": 5
+    },
+    {
+      "TIME": "2024-08-16T20:01:24Z",
+      "piston_start": 394,
+      "piston_adjust": {
+        "value": -0.75,
+        "unit": "ml"
+      },
+      "current": 0.011,
+      "voltage": 11.6,
+      "duration": 5
+    },
+    {
+      "TIME": "2024-08-18T02:01:00Z",
+      "piston_start": 392,
+      "piston_adjust": {
+        "value": 0.75,
+        "unit": "ml"
+      },
+      "current": 0.507,
+      "voltage": 10.7,
+      "duration": 4
+    },
+    {
+      "TIME": "2024-08-21T07:01:02Z",
+      "piston_start": 392,
+      "piston_target": 256,
+      "piston_end": 256,
+      "current": 0.011,
+      "voltage": 11.5,
+      "duration": 204
+    },
+    {
+      "TIME": "2024-08-21T09:50:33Z",
+      "piston_start": 256,
+      "piston_target": 316,
+      "piston_end": 265,
+      "current": 0.795,
+      "voltage": 10.5,
+      "duration": 30
+    },
+    {
+      "TIME": "2024-08-21T09:51:14Z",
+      "piston_start": 265,
+      "piston_target": 316,
+      "piston_end": 274,
+      "current": 0.788,
+      "voltage": 10.3,
+      "duration": 30
+    },
+    {
+      "TIME": "2024-08-21T09:51:55Z",
+      "piston_start": 275,
+      "piston_target": 316,
+      "piston_end": 284,
+      "current": 0.794,
+      "voltage": 10.3,
+      "duration": 30
+    },
+    {
+      "TIME": "2024-08-21T09:52:36Z",
+      "piston_start": 284,
+      "piston_target": 316,
+      "piston_end": 293,
+      "current": 0.792,
+      "voltage": 10.3,
+      "duration": 30
+    },
+    {
+      "TIME": "2024-08-21T09:53:17Z",
+      "piston_start": 294,
+      "piston_target": 316,
+      "piston_end": 303,
+      "current": 0.794,
+      "voltage": 10.2,
+      "duration": 30
+    },
+    {
+      "TIME": "2024-08-21T09:53:58Z",
+      "piston_start": 303,
+      "piston_target": 316,
+      "piston_end": 313,
+      "current": 0.789,
+      "voltage": 10.2,
+      "duration": 30
+    },
+    {
+      "TIME": "2024-08-21T09:54:39Z",
+      "piston_start": 313,
+      "piston_target": 316,
+      "piston_end": 316,
+      "current": 0.782,
+      "voltage": 10.2,
+      "duration": 9
+    },
+    {
+      "TIME": "2024-08-21T10:41:02Z",
+      "piston_start": 316,
+      "piston_target": 346,
+      "piston_end": 326,
+      "current": 0.714,
+      "voltage": 10.7,
+      "duration": 30
+    },
+    {
+      "TIME": "2024-08-21T10:41:42Z",
+      "piston_start": 326,
+      "piston_target": 346,
+      "piston_end": 336,
+      "current": 0.713,
+      "voltage": 10.5,
+      "duration": 30
+    },
+    {
+      "TIME": "2024-08-21T10:42:23Z",
+      "piston_start": 336,
+      "piston_target": 346,
+      "piston_end": 346,
+      "current": 0.709,
+      "voltage": 10.4,
+      "duration": 27
+    },
+    {
+      "TIME": "2024-08-21T11:11:50Z",
+      "piston_start": 346,
+      "piston_target": 376,
+      "piston_end": 356,
+      "current": 0.662,
+      "voltage": 10.7,
+      "duration": 30
+    },
+    {
+      "TIME": "2024-08-21T11:12:31Z",
+      "piston_start": 356,
+      "piston_target": 376,
+      "piston_end": 367,
+      "current": 0.659,
+      "voltage": 10.5,
+      "duration": 30
+    },
+    {
+      "TIME": "2024-08-21T11:13:12Z",
+      "piston_start": 367,
+      "piston_target": 376,
+      "piston_end": 376,
+      "current": 0.654,
+      "voltage": 10.5,
+      "duration": 25
+    },
+    {
+      "TIME": "2024-08-21T11:53:27Z",
+      "piston_start": 376,
+      "piston_target": 406,
+      "piston_end": 387,
+      "current": 0.597,
+      "voltage": 10.7,
+      "duration": 30
+    },
+    {
+      "TIME": "2024-08-21T11:54:07Z",
+      "piston_start": 387,
+      "piston_target": 406,
+      "piston_end": 398,
+      "current": 0.587,
+      "voltage": 10.6,
+      "duration": 30
+    },
+    {
+      "TIME": "2024-08-21T11:54:48Z",
+      "piston_start": 398,
+      "piston_target": 406,
+      "piston_end": 406,
+      "current": 0.591,
+      "voltage": 10.6,
+      "duration": 22
+    },
+    {
+      "TIME": "2024-08-21T12:35:22Z",
+      "piston_start": 406,
+      "piston_target": 436,
+      "piston_end": 417,
+      "current": 0.524,
+      "voltage": 10.8,
+      "duration": 30
+    },
+    {
+      "TIME": "2024-08-21T12:36:03Z",
+      "piston_start": 417,
+      "piston_target": 436,
+      "piston_end": 429,
+      "current": 0.517,
+      "voltage": 10.7,
+      "duration": 30
+    },
+    {
+      "TIME": "2024-08-21T12:36:44Z",
+      "piston_start": 429,
+      "piston_target": 436,
+      "piston_end": 436,
+      "current": 0.518,
+      "voltage": 10.6,
+      "duration": 18
+    },
+    {
+      "TIME": "2024-08-21T13:00:49Z",
+      "piston_start": 436,
+      "piston_target": 466,
+      "piston_end": 448,
+      "current": 0.477,
+      "voltage": 10.6,
+      "duration": 30
+    },
+    {
+      "TIME": "2024-08-21T13:01:31Z",
+      "piston_start": 448,
+      "piston_target": 466,
+      "piston_end": 459,
+      "current": 0.474,
+      "voltage": 10.6,
+      "duration": 30
+    },
+    {
+      "TIME": "2024-08-21T13:02:27Z",
+      "piston_start": 459,
+      "piston_target": 466,
+      "piston_end": 466,
+      "current": 0.474,
+      "voltage": 10.5,
+      "duration": 18
+    },
+    {
+      "TIME": "2024-08-21T13:36:27Z",
+      "piston_start": 466,
+      "piston_target": 496,
+      "piston_end": 478,
+      "current": 0.421,
+      "voltage": 10.7,
+      "duration": 30
+    },
+    {
+      "TIME": "2024-08-21T13:37:08Z",
+      "piston_start": 478,
+      "piston_target": 496,
+      "piston_end": 489,
+      "current": 0.418,
+      "voltage": 10.6,
+      "duration": 30
+    },
+    {
+      "TIME": "2024-08-21T13:37:49Z",
+      "piston_start": 490,
+      "piston_target": 496,
+      "piston_end": 496,
+      "current": 0.418,
+      "voltage": 10.6,
+      "duration": 16
+    },
+    {
+      "TIME": "2024-08-21T14:01:57Z",
+      "piston_start": 496,
+      "piston_target": 526,
+      "piston_end": 508,
+      "current": 0.371,
+      "voltage": 10.7,
+      "duration": 30
+    },
+    {
+      "TIME": "2024-08-21T14:02:38Z",
+      "piston_start": 508,
+      "piston_target": 526,
+      "piston_end": 520,
+      "current": 0.37,
+      "voltage": 10.7,
+      "duration": 30
+    },
+    {
+      "TIME": "2024-08-21T14:03:19Z",
+      "piston_start": 520,
+      "piston_target": 526,
+      "piston_end": 526,
+      "current": 0.371,
+      "voltage": 10.7,
+      "duration": 15
+    },
+    {
+      "TIME": "2024-08-21T14:42:46Z",
+      "piston_start": 526,
+      "piston_target": 556,
+      "piston_end": 538,
+      "current": 0.294,
+      "voltage": 10.8,
+      "duration": 30
+    },
+    {
+      "TIME": "2024-08-21T14:43:27Z",
+      "piston_start": 539,
+      "piston_target": 556,
+      "piston_end": 551,
+      "current": 0.294,
+      "voltage": 10.7,
+      "duration": 30
+    },
+    {
+      "TIME": "2024-08-21T14:44:23Z",
+      "piston_start": 551,
+      "piston_target": 556,
+      "piston_end": 556,
+      "current": 0.289,
+      "voltage": 10.8,
+      "duration": 12
+    },
+    {
+      "TIME": "2024-08-21T15:13:39Z",
+      "piston_start": 556,
+      "piston_target": 586,
+      "piston_end": 568,
+      "current": 0.241,
+      "voltage": 10.8,
+      "duration": 30
+    },
+    {
+      "TIME": "2024-08-21T15:14:20Z",
+      "piston_start": 569,
+      "piston_target": 586,
+      "piston_end": 582,
+      "current": 0.239,
+      "voltage": 10.8,
+      "duration": 30
+    },
+    {
+      "TIME": "2024-08-21T15:15:01Z",
+      "piston_start": 582,
+      "piston_target": 586,
+      "piston_end": 586,
+      "current": 0.235,
+      "voltage": 10.8,
+      "duration": 11
+    },
+    {
+      "TIME": "2024-08-21T15:34:24Z",
+      "piston_start": 586,
+      "piston_target": 601,
+      "piston_end": 592,
+      "current": 0.206,
+      "voltage": 11.0,
+      "duration": 15
+    },
+    {
+      "TIME": "2024-08-21T15:34:50Z",
+      "piston_start": 592,
+      "piston_target": 601,
+      "piston_end": 599,
+      "current": 0.205,
+      "voltage": 11.0,
+      "duration": 15
+    },
+    {
+      "TIME": "2024-08-21T15:39:31Z",
+      "piston_start": 599,
+      "piston_target": 616,
+      "piston_end": 605,
+      "current": 0.208,
+      "voltage": 11.0,
+      "duration": 15
+    },
+    {
+      "TIME": "2024-08-21T15:39:57Z",
+      "piston_start": 606,
+      "piston_target": 616,
+      "piston_end": 612,
+      "current": 0.205,
+      "voltage": 11.0,
+      "duration": 15
+    },
+    {
+      "TIME": "2024-08-21T15:40:23Z",
+      "piston_start": 612,
+      "piston_target": 616,
+      "piston_end": 616,
+      "current": 0.205,
+      "voltage": 10.9,
+      "duration": 10
+    },
+    {
+      "TIME": "2024-08-21T15:44:31Z",
+      "piston_start": 616,
+      "piston_target": 631,
+      "piston_end": 622,
+      "current": 0.201,
+      "voltage": 11.0,
+      "duration": 15
+    },
+    {
+      "TIME": "2024-08-21T15:44:57Z",
+      "piston_start": 622,
+      "piston_target": 631,
+      "piston_end": 629,
+      "current": 0.201,
+      "voltage": 11.0,
+      "duration": 15
+    },
+    {
+      "TIME": "2024-08-21T15:49:38Z",
+      "piston_start": 629,
+      "piston_target": 646,
+      "piston_end": 636,
+      "current": 0.201,
+      "voltage": 11.0,
+      "duration": 15
+    },
+    {
+      "TIME": "2024-08-21T15:50:04Z",
+      "piston_start": 636,
+      "piston_target": 646,
+      "piston_end": 642,
+      "current": 0.202,
+      "voltage": 11.0,
+      "duration": 15
+    },
+    {
+      "TIME": "2024-08-21T15:50:30Z",
+      "piston_start": 643,
+      "piston_target": 646,
+      "piston_end": 646,
+      "current": 0.198,
+      "voltage": 11.0,
+      "duration": 7
+    },
+    {
+      "TIME": "2024-08-21T15:58:45Z",
+      "piston_start": 646,
+      "piston_target": 706,
+      "piston_end": 706,
+      "current": 0.186,
+      "voltage": 11.0,
+      "duration": 130
+    }
+  ],
   "profile_terminated": "2024-08-21T16:07:00Z",
   "metadata_Discrete": {
     "NSample": 81

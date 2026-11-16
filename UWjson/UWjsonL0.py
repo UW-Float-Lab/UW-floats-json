@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-DECODER_VERSION = "0.8.0"
+DECODER_VERSION = "0.8.1"
 JSON_PROCESSING_LEVEL = 0
 
 import io, re, csv, itertools
@@ -134,6 +134,11 @@ log_profileinit_rx = re.compile(r"\s*PrfId:[0-9]+\s+Pressure:([0-9]+(?:\.[0-9]+)
 # regex to extract piston move
 log_pistonmove_rx = re.compile(
     r"([0-9]+)->([0-9]+) (?:[0-9]+\s+)*([0-9]+)\s+"
+    r"\[([0-9]+)sec, ([0-9]+(?:\.[0-9]+))Volts, ([0-9]+(?:\.[0-9]+))Amps, CPT:([0-9]+)sec\]"
+)
+
+log_pistonmove_ml_rx = re.compile(
+    r"([0-9]+)\s*\+\s*([-.0-9]+)\s*([a-z]+)\s+"
     r"\[([0-9]+)sec, ([0-9]+(?:\.[0-9]+))Volts, ([0-9]+(?:\.[0-9]+))Amps, CPT:([0-9]+)sec\]"
 )
 
@@ -1749,7 +1754,47 @@ def log_extractor(log, fill_value = None):
                         "voltage": voltage, 
                         "duration": time
                     })
-                   
+
+            case "buoyancyadjustabswto":
+
+                rx_match = log_pistonmove_rx.match(entry["message"])
+                if rx_match:
+                    pstart = int(rx_match[1])
+                    ptarget = int(rx_match[2])
+                    pend = int(rx_match[3])
+                    current = float(rx_match[6])
+                    voltage = float(rx_match[5])
+                    time = int(rx_match[4])
+                    piston.append({
+                        "TIME": entry["datetime"],
+                        "piston_start": pstart, 
+                        "piston_target": ptarget, 
+                        "piston_end": pend,
+                        "current": current, 
+                        "voltage": voltage, 
+                        "duration": time
+                    })
+
+            case "buoyancyadjustml":
+
+                rx_match = log_pistonmove_ml_rx.match(entry["message"])
+
+                if rx_match:
+                    pstart = int(rx_match[1])
+                    padjust = float(rx_match[2])
+                    punit = rx_match[3]
+                    current = float(rx_match[6])
+                    voltage = float(rx_match[5])
+                    time = int(rx_match[4])
+                    piston.append({
+                        "TIME": entry["datetime"],
+                        "piston_start": pstart, 
+                        "piston_adjust": { "value": padjust, "unit": punit },
+                        "current": current, 
+                        "voltage": voltage, 
+                        "duration": time
+                    })
+
     return {"Fall": fall, "Rise": rise, "Piston": piston}
 
 

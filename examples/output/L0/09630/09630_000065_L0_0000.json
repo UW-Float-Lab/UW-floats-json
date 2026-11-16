@@ -1,7 +1,7 @@
 {
-  "FILE_CREATION_DATE": "2026-11-09T21:53:38Z",
-  "FILE_UPDATE_DATE": "2026-11-09T21:53:38Z",
-  "DECODER_VERSION": "0.7.1",
+  "FILE_CREATION_DATE": "2026-11-16T01:43:07Z",
+  "FILE_UPDATE_DATE": "2026-11-16T01:43:07Z",
+  "DECODER_VERSION": "0.8.0",
   "SCHEMA_VERSION": "0.4.0",
   "JSON_PROCESSING_LEVEL": 0,
   "INTERNAL_ID_NUMBER": 65,
@@ -42,7 +42,44 @@
   ],
   "Fall": [],
   "Rise": [],
-  "Piston": [],
+  "Piston": [
+    {
+      "TIME": "2024-06-04T17:15:09Z",
+      "piston_start": 920,
+      "piston_target": 912,
+      "piston_end": 912,
+      "current": 0.012,
+      "voltage": 11.5,
+      "duration": 48
+    },
+    {
+      "TIME": "2024-06-04T17:15:57Z",
+      "piston_start": 912,
+      "piston_target": 920,
+      "piston_end": 920,
+      "current": 0.174,
+      "voltage": 11.2,
+      "duration": 19
+    },
+    {
+      "TIME": "2024-06-04T17:24:47Z",
+      "piston_start": 920,
+      "piston_target": 345,
+      "piston_end": 345,
+      "current": 0.012,
+      "voltage": 11.6,
+      "duration": 4049
+    },
+    {
+      "TIME": "2024-07-10T00:13:10Z",
+      "piston_start": 346,
+      "piston_target": 920,
+      "piston_end": 920,
+      "current": 0.308,
+      "voltage": 10.8,
+      "duration": 1393
+    }
+  ],
   "Mission": {
     "model": {
       "value": "Npf"
