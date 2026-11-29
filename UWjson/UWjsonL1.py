@@ -1,111 +1,238 @@
 #!/usr/bin/env python3
 
-DECODER_VERSION = "0.8.1"
+DECODER_VERSION = "0.8.2"
 JSON_PROCESSING_LEVEL = 1
 
-import operator
+#### Imports
+
+import operator, math
+
+
+#### Constants
+
+pos_inf = float("inf")
+neg_inf = float("-inf")
+nan = float("nan")
+
+#### Utility functions
+
+def isFillValue(val, fill_val=None):
+
+    if fill_val is None:
+        return (val is None)
+    else:
+        return (val == fill_val)
+    
 
 #### Alignment functions
 
-def log_splitter(
-    file, fill_value=None, fill_NaT=None, 
-    logger=lambda x: print("[LOG] " + x)
+def split_log(log, logger=lambda x: print("[split_log] " + x)):
+    '''
+    Splitting log file by looking for the reset of the mission time
+    '''
+
+    # Just do two pass: the structure is simpler
+    min_mtime = pos_inf
+    min_midx = -1
+    for i, entry in enumerate(log):
+        mtime = entry.get("mission_time", pos_inf)
+        if mtime < min_mtime:
+            min_mtime = mtime
+            min_midx = i
+
+    if min_midx < 0:
+        logger("Mission time missing throughout record. Assume all records belong to current profile.")
+        return ([], log)
+    elif min_midx == 0:
+        logger("Mission time monotonically increasing. Assume all records belong to current profile.")
+        return ([], log)
+    else:
+        return (log[:min_midx], log[min_midx:])
+
+
+def align_log(log1, log2, logger=lambda x: print("[align_log] " + x)):
+    '''
+    Align two log list to obtain the aligned log of a single profile
+    '''
+    _, log_before = split_log(log1)
+    log_after, _ = split_log(log2)
+
+    if not log_after:
+        return log_before
+    elif not log_before:
+        return log_after
+
+    last_before = pos_inf
+    for _entry in reversed(log_before):
+        if "mission_time" in _entry:
+            last_before = _entry["mission_time"]
+    first_after = neg_inf
+    for _entry in log_after:
+        if "mission_time" in _entry:
+            first_after = _entry["mission_time"]
+    if last_before > first_after:
+        logger("Negative jump in mission time")
+
+    return log_before + log_after
+
+
+def align_parked(
+    L0_dict, 
+    fill_value=None, fill_NaT=None, 
+    logger=lambda x: print("[align_parked] " + x)
 ):
     '''
-    "Tokenizer" (actually, data is lightly parsed) for .log file
-    Given a filename sans the .log extension, read the file and parse 
-    it into an array of dictionary. Within each dictionary, the datetime
-    and mission time are decoded while the calling function and the 
-    message are kept as string. Keep track of any lines that have not 
-    been parsed
+    Move the parked sample in the discrete sample section, if any,
+    back to the drift section
+    
+    Expand the columns for the parked sample section when needed
     '''
 
-    out_list = []
-    cuts_list = []
+    out = {}
 
-    out = [] # output list
-    cuts = [] # list of cut points
-    prev_mtime = -1
-    EOT_cnt = 0
+    CTD_Discrete = L0_dict.get("CTD_Discrete", [])
+    CTD_keep = []
+    CTD_move = []
 
-    # read the entire file at once
-    if isinstance(file, io.IOBase):
-        lines = file.readlines()
-    else:
-        with open(file, "r") as infile:
-            lines = infile.readlines()
-
-    for line in lines:
-
-        if (rx_match := log_rx.match(line)):
-            
-            cur_mtime = parseInt(rx_match[2], fill_value)
-            entry = {
-                "datetime": decode_time(rx_match[1], fill_NaT), 
-                "mission_time": cur_mtime, 
-                "call": rx_match[3], 
-                "message": rx_match[4]
-            }
-
-            if (not isFillValue(cur_mtime, fill_value)) and (cur_mtime < prev_mtime):
-                cuts.append(len(out))
-            prev_mtime = cur_mtime
-
-            out.append(entry)
-
-        elif (rx_match := log_rx2.match(line)):
-            entry = {
-                "datetime": decode_time(rx_match[1], fill_NaT),
-                "call": rx_match[2],
-                "message": rx_match[3]
-            }
-            out.append(entry)
-
-        elif line.strip() == "<EOT>":
-            EOT_cnt += 1
-            out_list.append(out)
-            cuts_list.append(cuts)
-            out = []
-            cuts = []
-
-        elif line.strip() == "":
-            pass
-
+    for _entry in CTD_Discrete:
+        if _entry.get("remark", "") == "parked sample":
+            CTD_move.append(_entry)
         else:
-            logger('Not decoded: "' + line + '"')
+            CTD_keep.append(_entry)
 
-    # append the last record that possibly has no <EOT>
-    if out:
-        out_list.append(out)
-        cuts_list.append(cuts)
-        logger("Data found after the end of last <EOT>")
+    out["CTD_Discrete"] = CTD_keep
 
-    # EOT check
-    if EOT_cnt == 0:
-        logger('"<EOT>" missing')
-    elif EOT_cnt > 1:
-        logger('More than 1 "<EOT>" found')
+    num_move = len(CTD_move)
 
-    num_out = len(out_list)
-    if num_out == 1:
-        out = out_list[0]
-        cuts = cuts_list[0]
-    elif num_out == 0:
-        out = []
-        cuts = []
+    if num_move == 0:
+        return out
+    elif num_move > 1:
+        logger("More than 1 parked entry in discrete sample section")
+
+    # get the timestamp for parked sample in discrete samples
+    tstamp = L0_dict.get("Timestamps", {}).get("StartProfileDescent", fill_NaT)
+
+    # update the "Drift" section
+
+    parked_old = L0_dict.get("Drift", [])
+    parked = parked_old.copy()
+
+    for _entry in CTD_move:
+
+        parked.append({
+            "TIME": fill_NaT,
+            "PRES": _entry["PRES"]
+        })
+
+    parked[-1]["TIME"] = tstamp
+    out["Drift"] = parked
+
+    # update the "CTD_Drift" section
+
+    CTD_parked = L0_dict.get("CTD_Drift", []).copy()
+
+    if CTD_parked:
+        fields = list(dict.fromkeys(
+            key for key in [*CTD_move[0], *CTD_parked[0]]
+            if key not in {"PRES", "TIME", "remark"}
+        ))
+        #fields = set(CTD_parked[0].keys()).union(CTD_move[0].keys())
     else:
-        # find the longest record
-        out_lens = [len(_x) for _x in out_list]
-        max_len = 0
-        max_idx = 0
-        for (_i, _x) in enumerate(out_lens):
-            if _x > max_len:
-                max_idx = _i
-                max_len = _x
-        out = out_list[max_idx]
-        cuts = out_list[max_idx]
+        fields = [
+            key for key in CTD_move[0]
+            if key not in {"PRES", "TIME", "remark"}
+        ]
 
-    return (out, cuts)
+        #fields = set(CTD_move[0].keys())
+
+    CTD_parked_new = []
+    for _entry in CTD_parked:
+        new_entry = {"PRES": _entry.get("PRES", fill_value)}
+        for _key in fields:
+            new_entry[_key] = _entry.get(_key, fill_value)
+        new_entry["TIME"] = _entry.get("TIME", fill_NaT)
+        CTD_parked_new.append(new_entry)
+    for _entry in CTD_move:
+        new_entry = {"PRES": _entry.get("PRES", fill_value)}
+        for _key in fields:
+            new_entry[_key] = _entry.get(_key, fill_value)
+        new_entry["TIME"] = _entry.get("TIME", fill_NaT)
+        CTD_parked_new.append(new_entry)
+    CTD_parked_new[-1]["TIME"] = tstamp
+
+    out["CTD_Drift"] = CTD_parked_new
+
+    # Process the other sensor-specific discrete/drift section pairs.
+    # A drift section is emitted only when at least one moved measurement is
+    # non-fill; absent or empty source discrete sections remain uncreated.
+    for sensor in ("DO", "ECO", "NITRATE", "OCR", "pH"):
+        discrete_name = f"{sensor}_Discrete"
+        if discrete_name not in L0_dict:
+            continue
+
+        discrete = L0_dict.get(discrete_name, [])
+        keep = []
+        move = []
+        for entry in discrete:
+            if entry.get("remark", "") == "parked sample":
+                move.append(entry)
+            else:
+                keep.append(entry)
+
+        if discrete:
+            out[discrete_name] = keep
+
+        need_section = any(
+            key not in {"PRES", "TIME", "remark"}
+            and not isFillValue(value, fill_value)
+            for entry in move
+            for key, value in entry.items()
+        )
+        if not need_section:
+            continue
+
+        drift_name = f"{sensor}_Drift"
+        existing = L0_dict.get(drift_name, []).copy()
+        if existing:
+            fields = list(dict.fromkeys(
+                key for key in [*move[0], *existing[0]]
+                if key not in {"PRES", "TIME", "remark"}
+            ))
+        else:
+            fields = [
+                key for key in move[0]
+                if key not in {"PRES", "TIME", "remark"}
+            ]
+
+        merged = []
+        if existing:
+            for entry in existing:
+                new_entry = {"PRES": entry.get("PRES", fill_value)}
+                for key in fields:
+                    new_entry[key] = entry.get(key, fill_value)
+                new_entry["TIME"] = entry.get("TIME", fill_NaT)
+                merged.append(new_entry)
+        else:
+            # Backfill old generic drift rows when this is a new sensor drift
+            # section, so its rows align with the existing profile drift data.
+            for entry in parked_old:
+                new_entry = {"PRES": entry.get("PRES", fill_value)}
+                for key in fields:
+                    new_entry[key] = fill_value
+                new_entry["TIME"] = entry.get("TIME", fill_NaT)
+                merged.append(new_entry)
+
+        for entry in move:
+            new_entry = {"PRES": entry.get("PRES", fill_value)}
+            for key in fields:
+                new_entry[key] = entry.get(key, fill_value)
+            new_entry["TIME"] = fill_NaT
+            merged.append(new_entry)
+
+        merged[-1]["TIME"] = tstamp
+        out[drift_name] = merged
+
+    return out
 
 
 def align_nitrate(

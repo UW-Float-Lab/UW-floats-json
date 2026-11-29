@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-DECODER_VERSION = "0.8.1"
+DECODER_VERSION = "0.8.2"
 JSON_PROCESSING_LEVEL = 0
 
 import io, re, csv, itertools
@@ -412,13 +412,7 @@ def infer_instrument(msg_dict):
 
     if model in { "Apf11" }:
         if BGC_keywords.isdisjoint(config):
-            hyperretraction = config.get("CompensatorHyperRetraction", {}).get("value", None)
-            if hyperretraction == "0":
-                return "UW-APEX-Core"
-            elif hyperretraction == "254":
-                return "NAVIS-Core"
-            else:
-                return "Unknown"
+            return "UW-APEX-Core"
         else:
             return "UW-APEX-BGC"
 
@@ -789,15 +783,15 @@ def parse_discrete(disc_dict, OCR_map=None, fill_value=None, logger=print):
         # add remarks to the single park-phase data
         if "parked" in item:
             CTD[-1]["remark"] = "parked sample"
-            if is_Aanderaa_optode or is_Sbe83_optode:
+            if is_Aanderaa_optode or is_Sbe83_optode or is_Sbe83_N_optode:
                 Optode[-1]["remark"] = "parked sample"
             if is_NO3:
                 NO3[-1]["remark"] = "parked sample"
-            if is_pH:
+            if is_pH or is_N_pH:
                 pH[-1]["remark"] = "parked sample"
-            if is_FLBB or is_FL2BB:
+            if is_FLBB or is_FL2BB or is_SUNA:
                 FLBB[-1]["remark"] = "parked sample"
-            if is_OCR:
+            if is_OCR or is_N_OCR:
                 OCR[-1]["remark"] = "parked sample"
 
     out["meta"] = meta
@@ -2405,7 +2399,8 @@ def dura_tokenizer(
     stage = 0
     EOP_cnt = 0
     EOT_cnt = 0
-    engr_list = []
+    engr_header = {}
+    engr_footer = {}
     engr_dict = {}
     sci_data = []
 
@@ -2467,7 +2462,7 @@ def dura_tokenizer(
 
             elif (rx_match := dura_EOP_rx.match(line)):
                 EOP_cnt += 1
-                engr_list.append(engr_dict)
+                engr_header = engr_dict
                 engr_dict = {}
                 engr_dict["Id"] = parseInt(rx_match[1], fill_value)
                 engr_dict["ProfileId"] = parseInt(rx_match[2], fill_value)
@@ -2485,12 +2480,14 @@ def dura_tokenizer(
                 EOT_cnt += 1
                 stage = 0
 
-                engr_list.append(engr_dict)
+                engr_footer = engr_dict
                 out["science_data"] = sci_data
-                out["engineering_data"] = engr_list
+                out["engineering_header"] = engr_header
+                out["engineering_footer"] = engr_footer
                 out_list.append(out)
                 out = {}
-                engr_list = []
+                engr_header = {}
+                engr_footer = {}
                 engr_dict = {}
                 sci_data = []
 
@@ -2502,14 +2499,19 @@ def dura_tokenizer(
     except StopIteration:
         if sci_data:
             logger('Science data found after the last "<EOT>"')
-        if engr_dict or engr_list:
+        if engr_dict or engr_header or engr_footer:
             logger('Engineering data found after the last "<EOT>"')
-        if sci_data or engr_dict or engr_list:
-            engr_list.append(engr_dict)
+        if sci_data or engr_dict or engr_header or engr_footer:
+            if engr_header:
+                engr_footer = engr_dict
+            else:
+                engr_header = engr_dict
             out["science_data"] = sci_data
-            out["engineering_data"] = engr_list
+            out["engineering_header"] = engr_header
+            out["engineering_footer"] = engr_footer
             out_list.append(out)
-            engr_list = []
+            engr_header = {}
+            engr_footer = {}
             engr_dict = {}
             sci_data = []
 
@@ -2549,7 +2551,8 @@ def isus_tokenizer(
     stage = 0
     EOP_cnt = 0
     EOT_cnt = 0
-    engr_list = []
+    engr_header = {}
+    engr_footer = {}
     engr_dict = {}
     sci_data = []
 
@@ -2611,7 +2614,7 @@ def isus_tokenizer(
 
             elif (rx_match := dura_EOP_rx.match(line)):
                 EOP_cnt += 1
-                engr_list.append(engr_dict)
+                engr_header = engr_dict
                 engr_dict = {}
                 engr_dict["Id"] = parseInt(rx_match[1], fill_value)
                 engr_dict["ProfileId"] = parseInt(rx_match[2], fill_value)
@@ -2628,12 +2631,14 @@ def isus_tokenizer(
                 EOT_cnt += 1
                 stage = 0
 
-                engr_list.append(engr_dict)
+                engr_footer = engr_dict
                 out["science_data"] = sci_data
-                out["engineering_data"] = engr_list
+                out["engineering_header"] = engr_header
+                out["engineering_footer"] = engr_footer
                 out_list.append(out)
                 out = {}
-                engr_list = []
+                engr_header = {}
+                engr_footer = {}
                 engr_dict = {}
                 sci_data = []
 
@@ -2645,15 +2650,20 @@ def isus_tokenizer(
     except StopIteration:
         if sci_data:
             logger('Science data found after the last "<EOT>"')
-        if engr_list or engr_dict:
+        if engr_dict or engr_header or engr_footer:
             logger('Engineering data found after the last "<EOT>"')
-        if sci_data or engr_list or engr_dict:
-            engr_list.append(engr_dict)
+        if sci_data  or engr_dict or engr_header or engr_footer:
+            if engr_header:
+                engr_footer = engr_dict
+            else:
+                engr_header = engr_dict
             out["science_data"] = sci_data
-            out["engineering_data"] = engr_list
+            out["engineering_header"] = engr_header
+            out["engineering_footer"] = engr_footer
             out_list.append(out)
             out = {}
-            engr_list = []
+            engr_header = {}
+            engr_footer = {}
             engr_dict = {}
             sci_data = []
 

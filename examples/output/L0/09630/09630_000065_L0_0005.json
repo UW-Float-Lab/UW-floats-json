@@ -1,7 +1,7 @@
 {
-  "FILE_CREATION_DATE": "2026-11-16T01:43:07Z",
-  "FILE_UPDATE_DATE": "2026-11-16T01:43:07Z",
-  "DECODER_VERSION": "0.8.0",
+  "FILE_CREATION_DATE": "2026-11-29T21:42:48Z",
+  "FILE_UPDATE_DATE": "2026-11-29T21:42:48Z",
+  "DECODER_VERSION": "0.8.1",
   "SCHEMA_VERSION": "0.4.0",
   "JSON_PROCESSING_LEVEL": 0,
   "INTERNAL_ID_NUMBER": 65,
@@ -1143,7 +1143,8 @@
       "PRES": 1002.03,
       "FLUORESCENCE_CHLA": 77,
       "BETA_BACKSCATTERING700": 382,
-      "CDOM": 231
+      "CDOM": 231,
+      "remark": "parked sample"
     },
     {
       "PRES": 1996.49,
@@ -1702,7 +1703,8 @@
     {
       "PRES": 1002.03,
       "O2tV": 1.080264,
-      "Phase": 38.868
+      "Phase": 38.868,
+      "remark": "parked sample"
     },
     {
       "PRES": 1996.49,
@@ -2209,7 +2211,8 @@
       "VRS_PH": -0.830107,
       "VK_PH": -0.979328,
       "IK_PH": -2.25e-08,
-      "IB_PH": -4.642e-08
+      "IB_PH": -4.642e-08,
+      "remark": "parked sample"
     },
     {
       "PRES": 1996.49,
@@ -2779,7 +2782,8 @@
       "OCR1": 0,
       "OCR2": 0,
       "OCR3": 0,
-      "tilt": 1.7
+      "tilt": 1.7,
+      "remark": "parked sample"
     },
     {
       "PRES": 1996.49,
@@ -10960,67 +10964,65 @@
         ]
       }
     ],
-    "engineering_data": [
-      {
-        "Id": 65,
-        "ProfileId": 5,
-        "Timestamp": "2024-07-14T15:57:29Z",
-        "SUNA Serial Number": "SN:2264",
-        "Application Name": "SUNA-V2",
-        "Firmware Version": "2.2.14",
-        "App Build Date": "Aug 30 2013, 10:43:21",
-        "Operating Mode": "APF",
-        "Power Up Time (UTC)": "07/14/2024 15:57:08",
-        "Current Time (UTC)": "07/14/2024 15:57:30",
-        "Power Active Timeout": "10",
-        "Power Cycle Counter": "5",
-        "System Reset Counter": "6",
-        "Sample Record Counter": "317",
-        "Last Sample Rec. Time": "07/13/2024 20:59:45",
-        "Error Record Counter": "0",
-        "Last Error Event Type": "0",
-        "Last Error Event Time": "01/01/1970 00:00:00",
-        "Fiberlite Odometer": "0050:05:55",
-        "Calibration File": "SNA2264B.CAL",
-        "Spec Integration Time": "300",
-        "Wavelength Fit Range": "217.00 <-> 240.00",
-        "Fitted Concentrations": "2",
-        "Baseline Model": "1",
-        "Br Temp Compensation": "On",
-        "Bromide Term in Model": "will be FIXED (to external CTD value)",
-        "Absorbance Cutoff": "10.000000",
-        "Zeiss Coefficient Vals": "1.882030e+02, 7.974720e-01, 1.353620e-04, -3.165360e-07"
-      },
-      {
-        "Id": 65,
-        "ProfileId": 5,
-        "Timestamp": "2024-07-14T22:33:12Z",
-        "SUNA Serial Number": "SN:2264",
-        "Application Name": "SUNA-V2",
-        "Firmware Version": "2.2.14",
-        "App Build Date": "Aug 30 2013, 10:43:21",
-        "Operating Mode": "APF",
-        "Power Up Time (UTC)": "07/14/2024 15:57:08",
-        "Current Time (UTC)": "07/14/2024 22:33:12",
-        "Power Active Timeout": "10",
-        "Power Cycle Counter": "5",
-        "System Reset Counter": "6",
-        "Sample Record Counter": "397",
-        "Last Sample Rec. Time": "07/14/2024 22:18:58",
-        "Error Record Counter": "0",
-        "Last Error Event Type": "0",
-        "Last Error Event Time": "01/01/1970 00:00:00",
-        "Fiberlite Odometer": "0050:07:15",
-        "Calibration File": "SNA2264B.CAL",
-        "Spec Integration Time": "300",
-        "Wavelength Fit Range": "217.00 <-> 240.00",
-        "Fitted Concentrations": "2",
-        "Baseline Model": "1",
-        "Br Temp Compensation": "On",
-        "Bromide Term in Model": "will be FIXED (to external CTD value)",
-        "Absorbance Cutoff": "10.000000",
-        "Zeiss Coefficient Vals": "1.882030e+02, 7.974720e-01, 1.353620e-04, -3.165360e-07"
-      }
-    ]
+    "engineering_header": {
+      "Id": 65,
+      "ProfileId": 5,
+      "Timestamp": "2024-07-14T15:57:29Z",
+      "SUNA Serial Number": "SN:2264",
+      "Application Name": "SUNA-V2",
+      "Firmware Version": "2.2.14",
+      "App Build Date": "Aug 30 2013, 10:43:21",
+      "Operating Mode": "APF",
+      "Power Up Time (UTC)": "07/14/2024 15:57:08",
+      "Current Time (UTC)": "07/14/2024 15:57:30",
+      "Power Active Timeout": "10",
+      "Power Cycle Counter": "5",
+      "System Reset Counter": "6",
+      "Sample Record Counter": "317",
+      "Last Sample Rec. Time": "07/13/2024 20:59:45",
+      "Error Record Counter": "0",
+      "Last Error Event Type": "0",
+      "Last Error Event Time": "01/01/1970 00:00:00",
+      "Fiberlite Odometer": "0050:05:55",
+      "Calibration File": "SNA2264B.CAL",
+      "Spec Integration Time": "300",
+      "Wavelength Fit Range": "217.00 <-> 240.00",
+      "Fitted Concentrations": "2",
+      "Baseline Model": "1",
+      "Br Temp Compensation": "On",
+      "Bromide Term in Model": "will be FIXED (to external CTD value)",
+      "Absorbance Cutoff": "10.000000",
+      "Zeiss Coefficient Vals": "1.882030e+02, 7.974720e-01, 1.353620e-04, -3.165360e-07"
+    },
+    "engineering_footer": {
+      "Id": 65,
+      "ProfileId": 5,
+      "Timestamp": "2024-07-14T22:33:12Z",
+      "SUNA Serial Number": "SN:2264",
+      "Application Name": "SUNA-V2",
+      "Firmware Version": "2.2.14",
+      "App Build Date": "Aug 30 2013, 10:43:21",
+      "Operating Mode": "APF",
+      "Power Up Time (UTC)": "07/14/2024 15:57:08",
+      "Current Time (UTC)": "07/14/2024 22:33:12",
+      "Power Active Timeout": "10",
+      "Power Cycle Counter": "5",
+      "System Reset Counter": "6",
+      "Sample Record Counter": "397",
+      "Last Sample Rec. Time": "07/14/2024 22:18:58",
+      "Error Record Counter": "0",
+      "Last Error Event Type": "0",
+      "Last Error Event Time": "01/01/1970 00:00:00",
+      "Fiberlite Odometer": "0050:07:15",
+      "Calibration File": "SNA2264B.CAL",
+      "Spec Integration Time": "300",
+      "Wavelength Fit Range": "217.00 <-> 240.00",
+      "Fitted Concentrations": "2",
+      "Baseline Model": "1",
+      "Br Temp Compensation": "On",
+      "Bromide Term in Model": "will be FIXED (to external CTD value)",
+      "Absorbance Cutoff": "10.000000",
+      "Zeiss Coefficient Vals": "1.882030e+02, 7.974720e-01, 1.353620e-04, -3.165360e-07"
+    }
   }
 }
