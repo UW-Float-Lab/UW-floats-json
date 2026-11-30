@@ -5,7 +5,7 @@ JSON_PROCESSING_LEVEL = 1
 
 #### Imports
 
-import operator, math
+import operator, math, copy
 
 
 #### Constants
@@ -77,100 +77,89 @@ def align_log(log1, log2, logger=lambda x: print("[align_log] " + x)):
 
 
 def align_parked(
-    L0_dict, 
-    fill_value=None, fill_NaT=None, 
-    logger=lambda x: print("[align_parked] " + x)
+    L0_dict,
+    fill_value=None, fill_NaT=None, deepcopy=False,
+    logger=lambda x: print("[align_parked] " + x),
 ):
-    '''
-    Move the parked sample in the discrete sample section, if any,
-    back to the drift section
-    
-    Expand the columns for the parked sample section when needed
-    '''
+    """Move parked discrete samples into their corresponding drift sections."""
+    # Retain only discrete/drift sections from the input. Sections modified
+    # below are replaced with their updated values; unrelated sections are omitted.
+    out = {
+        key: value.copy() if isinstance(value, list) else value
+        for key, value in L0_dict.items()
+        if key.endswith(("_Discrete", "_Drift"))
+        and key not in {"metadata_Discrete", "metadata_Drift"}
+    }
+    parked_old = L0_dict.get("Drift", []).copy()
 
-    out = {}
-
+    # CTD is the anchor section: by assumption, if it has no parked samples,
+    # no other _Discrete section has parked samples either.
     CTD_Discrete = L0_dict.get("CTD_Discrete", [])
     CTD_keep = []
     CTD_move = []
-
-    for _entry in CTD_Discrete:
-        if _entry.get("remark", "") == "parked sample":
-            CTD_move.append(_entry)
+    for entry in CTD_Discrete:
+        if entry.get("remark", "") == "parked sample":
+            CTD_move.append(entry)
         else:
-            CTD_keep.append(_entry)
+            CTD_keep.append(entry)
+    if "CTD_Discrete" in L0_dict:
+        out["CTD_Discrete"] = CTD_keep
 
-    out["CTD_Discrete"] = CTD_keep
+    if not CTD_move:
+        if deepcopy:
+            return copy.deepcopy(out) if deepcopy else out
+    if len(CTD_move) > 1:
+        logger("More than 1 parked entry in CTD_Discrete section")
 
-    num_move = len(CTD_move)
-
-    if num_move == 0:
-        return out
-    elif num_move > 1:
-        logger("More than 1 parked entry in discrete sample section")
-
-    # get the timestamp for parked sample in discrete samples
     tstamp = L0_dict.get("Timestamps", {}).get("StartProfileDescent", fill_NaT)
 
-    # update the "Drift" section
+    # Add CTD parked pressures to the generic Drift section.
+    drift = parked_old.copy()
+    for entry in CTD_move:
+        drift.append({"TIME": fill_NaT, "PRES": entry["PRES"]})
+    drift[-1]["TIME"] = tstamp
+    out["Drift"] = drift
 
-    parked_old = L0_dict.get("Drift", [])
-    parked = parked_old.copy()
-
-    for _entry in CTD_move:
-
-        parked.append({
-            "TIME": fill_NaT,
-            "PRES": _entry["PRES"]
-        })
-
-    parked[-1]["TIME"] = tstamp
-    out["Drift"] = parked
-
-    # update the "CTD_Drift" section
-
+    # Expand CTD_Drift to include fields carried by moved samples. Moved
+    # fields take priority in ordering, followed by existing drift fields.
     CTD_parked = L0_dict.get("CTD_Drift", []).copy()
-
     if CTD_parked:
-        fields = list(dict.fromkeys(
-            key for key in [*CTD_move[0], *CTD_parked[0]]
+        ctd_fields = list(dict.fromkeys(
+            key
+            for key in [*CTD_move[0], *CTD_parked[0]]
             if key not in {"PRES", "TIME", "remark"}
         ))
-        #fields = set(CTD_parked[0].keys()).union(CTD_move[0].keys())
     else:
-        fields = [
+        ctd_fields = [
             key for key in CTD_move[0]
             if key not in {"PRES", "TIME", "remark"}
         ]
 
-        #fields = set(CTD_move[0].keys())
-
     CTD_parked_new = []
-    for _entry in CTD_parked:
-        new_entry = {"PRES": _entry.get("PRES", fill_value)}
-        for _key in fields:
-            new_entry[_key] = _entry.get(_key, fill_value)
-        new_entry["TIME"] = _entry.get("TIME", fill_NaT)
+    for entry in CTD_parked:
+        new_entry = {"PRES": entry.get("PRES", fill_value)}
+        for key in ctd_fields:
+            new_entry[key] = entry.get(key, fill_value)
+        new_entry["TIME"] = entry.get("TIME", fill_NaT)
         CTD_parked_new.append(new_entry)
-    for _entry in CTD_move:
-        new_entry = {"PRES": _entry.get("PRES", fill_value)}
-        for _key in fields:
-            new_entry[_key] = _entry.get(_key, fill_value)
-        new_entry["TIME"] = _entry.get("TIME", fill_NaT)
+    for entry in CTD_move:
+        new_entry = {"PRES": entry.get("PRES", fill_value)}
+        for key in ctd_fields:
+            new_entry[key] = entry.get(key, fill_value)
+        new_entry["TIME"] = fill_NaT
         CTD_parked_new.append(new_entry)
     CTD_parked_new[-1]["TIME"] = tstamp
-
     out["CTD_Drift"] = CTD_parked_new
 
-    # Process the other sensor-specific discrete/drift section pairs.
-    # A drift section is emitted only when at least one moved measurement is
-    # non-fill; absent or empty source discrete sections remain uncreated.
+    # Process other sensor-specific discrete/drift section pairs. Existing
+    # sections were copied to out above, so a section with no update is retained.
+    # A missing section is never introduced unless it receives moved data.
     for sensor in ("DO", "ECO", "NITRATE", "OCR", "pH"):
         discrete_name = f"{sensor}_Discrete"
         if discrete_name not in L0_dict:
             continue
 
-        discrete = L0_dict.get(discrete_name, [])
+        discrete = L0_dict[discrete_name]
         keep = []
         move = []
         for entry in discrete:
@@ -179,8 +168,7 @@ def align_parked(
             else:
                 keep.append(entry)
 
-        if discrete:
-            out[discrete_name] = keep
+        out[discrete_name] = keep
 
         need_section = any(
             key not in {"PRES", "TIME", "remark"}
@@ -195,7 +183,8 @@ def align_parked(
         existing = L0_dict.get(drift_name, []).copy()
         if existing:
             fields = list(dict.fromkeys(
-                key for key in [*move[0], *existing[0]]
+                key
+                for key in [*move[0], *existing[0]]
                 if key not in {"PRES", "TIME", "remark"}
             ))
         else:
@@ -213,7 +202,7 @@ def align_parked(
                 new_entry["TIME"] = entry.get("TIME", fill_NaT)
                 merged.append(new_entry)
         else:
-            # Backfill old generic drift rows when this is a new sensor drift
+            # Backfill old generic drift rows when creating a new sensor drift
             # section, so its rows align with the existing profile drift data.
             for entry in parked_old:
                 new_entry = {"PRES": entry.get("PRES", fill_value)}
@@ -232,8 +221,11 @@ def align_parked(
         merged[-1]["TIME"] = tstamp
         out[drift_name] = merged
 
-    return out
+    return copy.deepcopy(out) if deepcopy else out
 
+
+def align_hires():
+    pass
 
 def align_nitrate(
     msg_nitrate, isus_nitrate, direction, 
